@@ -115,7 +115,47 @@ export const CONTROL_KEYWORDS: readonly string[] = [
   'as',
   'be',
   'ordered',
+  'satisfying',
 ];
+
+/**
+ * 多词固定搭配。AutoMod 的语句里有一批“短语级”语法成分：
+ * `order all loads satisfying ...`、`set ... current value to ...` 等。
+ * 单看单词表会把它们拆散，只有整段匹配才能正确着色。
+ * 取自 12.6 帮助 Actions 页的 Syntax/Examples（order/set/wait/…）。
+ */
+export const PHRASE_KEYWORDS: readonly string[] = [
+  'all loads satisfying',
+  'in case order not filled',
+  'wait to be ordered',
+  'load list first',
+  'load list last',
+  'backorder on',
+  'for each',
+  'bring up',
+  'take down',
+  'current loads',
+  'average loads',
+  'current value',
+  'defined velocity',
+  'passing station',
+  'absolute clock',
+];
+
+/** 时间单位（帮助中的时间表达式写作 sec / min / hr）。 */
+export const UNIT_KEYWORDS: readonly string[] = ['sec', 'min', 'hr'];
+
+/** 属性/量词前缀：current value、average loads、defined velocity 等。 */
+export const QUALIFIER_KEYWORDS: readonly string[] = [
+  'current',
+  'average',
+  'defined',
+  'passing',
+  'absolute',
+];
+
+/** 字面量关键字。 */
+export const LITERAL_KEYWORDS: readonly string[] = ['true', 'false', 'null'];
 
 /** 声明语句开头的类型关键字。 */
 export const DECLARATION_KEYWORDS: readonly string[] = [

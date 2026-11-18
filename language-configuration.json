@@ -24,7 +24,7 @@
     ["'", "'"]
   ],
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*([Bb]egin|[Ii]f|[Ww]hile|[Ff]or)\\b.*$",
+    "increaseIndentPattern": "^\\s*[Bb]egin\\b.*$",
     "decreaseIndentPattern": "^\\s*([Ee]nd|[Ee]lse|[Ee]ndif|[Ee]ndwhile|[Ee]ndfor)\\b"
   },
   "folding": {

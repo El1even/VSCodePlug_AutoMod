@@ -6,9 +6,12 @@ AutoMod 逻辑控制程序（`.m`）的 VS Code 语法高亮与静态检查。
 
 ## 功能
 
-- **语法高亮**：`begin`/`end` 逻辑块、系统类型（process、path mover、conveyor、AS/RS…）、块名、声明、关键字、字符串、注释、数字、运算符、内建函数。
+- **语法高亮**：`begin`/`end` 逻辑块、系统类型（process、path mover、conveyor、AS/RS…）、块名、声明、关键字、字符串、注释、数字、运算符、内建函数；多词固定搭配（`all loads satisfying`、`load list first`、`current value`…）与时间单位（`sec`/`min`/`hr`）单独着色；`/* … */` 支持跨行。
 - **静态检查**：编辑/保存时自动运行，结果显示在 Problems 面板与编辑器波浪线上，状态栏显示问题数。
-- **编辑辅助**：`begin … end` 折叠、自动缩进、`//` 与 `/* */` 注释切换。
+- **符号高亮**：光标停在已声明的名字（变量、属性、过程、队列…）或符合 AutoMod 命名约定（`V_`/`A_`/`Q_`…）的名字上时，只高亮同名引用；停在 `begin`/`end` 上时高亮配对的另一端。普通关键字不参与全文高亮。
+- **补全**：只提供关键字、固定搭配、属性量词、时间单位、内建函数和本文件已声明的名字，不再把任意写过的单词当作候选；按 `Tab` 接受。注释与字符串里不弹补全。
+- **回车成块**：在 `if … then`、`while … do`、`for each … do`、`else` 行末按 `Enter`，自动插入 `begin` / 空行 / `end`，光标落在中间空行；`Enter` 始终换行，不会误接受补全。
+- **编辑辅助**：`begin … end` 折叠、`//` 与 `/* */` 注释切换、括号自动配对。
 
 ## 安装
 
@@ -16,15 +19,15 @@ AutoMod 逻辑控制程序（`.m`）的 VS Code 语法高亮与静态检查。
 
 | 安装包 | 适用版本 |
 |---|---|
-| `automod-language-0.1.4-vscode185.vsix` | VS Code **≥ 1.85** |
-| `automod-language-0.1.4-vscode174.vsix` | VS Code **1.74.x ~ 1.84.x**（含 1.74.2） |
+| `automod-language-0.2.0-vscode185.vsix` | VS Code **≥ 1.85** |
+| `automod-language-0.2.0-vscode174.vsix` | VS Code **1.74.x ~ 1.84.x**（含 1.74.2） |
 
 ```powershell
 # 1.74.2 的机器
-code --install-extension .\automod-language-0.1.4-vscode174.vsix
+code --install-extension .\automod-language-0.2.0-vscode174.vsix
 
 # 1.85 及以上的机器
-code --install-extension .\automod-language-0.1.4-vscode185.vsix
+code --install-extension .\automod-language-0.2.0-vscode185.vsix
 ```
 
 装完后执行 **Developer: Reload Window**。若已装过旧版本，加 `--force` 覆盖。
@@ -101,6 +104,9 @@ code --install-extension .\automod-language-0.1.4-vscode185.vsix
 | `automod.diagnostics.severity.quality` | `hint` | 质量类检查级别 |
 | `automod.diagnostics.rules` | `{}` | 逐条开关，如 `{"AM201": false}` |
 | `automod.maxFileSizeKB` | `2048` | 超过则跳过检查 |
+| `automod.editor.symbolHighlight` | `true` | 已声明名字的同名高亮 + `begin`/`end` 配对高亮 |
+| `automod.editor.completion` | `true` | 启用受限补全（关键字/搭配/单位/函数/本文件声明） |
+| `automod.editor.autoBegin` | `true` | `if…then` 等行末回车自动插入 `begin … end` |
 
 级别改成非默认值后，会对该分类下所有规则统一生效；保持默认值时按上表的推荐级别。
 
@@ -130,8 +136,8 @@ npm run package    # 生成两个 VSIX（vscode185 / vscode174）
 `npm run package` 会先在 `dist/` 下按变体暂存（改 engines 与显示名），再分别调用 vsce，产物在仓库根目录：
 
 ```
-automod-language-0.1.4-vscode185.vsix   engines ^1.85.0
-automod-language-0.1.4-vscode174.vsix   engines ^1.74.0
+automod-language-0.2.0-vscode185.vsix   engines ^1.85.0
+automod-language-0.2.0-vscode174.vsix   engines ^1.74.0
 ```
 
 目录：
@@ -140,6 +146,7 @@ automod-language-0.1.4-vscode174.vsix   engines ^1.74.0
 src/language/   spec（唯一事实源）、lexer、parser、symbols
 src/analysis/   规则与 analyze 编排（不依赖 vscode，可单测）
 src/grammar/    tmLanguage 生成器
+src/features/   符号/配对高亮、受限补全、回车成块（纯逻辑 + vscode 注册）
 src/extension.ts  诊断集合、防抖、命令、状态栏
 scripts/        gen-grammar、package-variants
 ```

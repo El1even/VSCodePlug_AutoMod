@@ -54,8 +54,21 @@
 - C 数学库：`abs`、`fabs`、`exp`、`log`、`log10`、`pow`、`sin`、`cos`、`tan`、`sqrt`。
 - 类型与其它：`oneof`、`nextof`、`random` 等。
 
+## 短语与单位
+
+帮助里的语句产生式有一批“短语级”成分，不能按单词拆开处理：
+
+- `order all loads satisfying … from … to …`（`satisfying` 单独出现也按子句关键字处理）
+- `set … load list first …` / `set … current value to …`
+- `wait to be ordered`、`in case order not filled`、`backorder on`
+- 属性量词：`current` / `average` / `defined` / `passing` / `absolute`（可组合成 `average count` 等）
+- 时间表达式写作 `sec` / `min` / `hr`
+
+这些在 0.2.0 的语法与补全中作为整体处理。
+
 ## 对本扩展的影响
 
-- 注释语法由 `!` 改为 `//`（0.1.4 起）。
+- 注释语法由 `!` 改为 `//`（0.1.4 起）；`/* … */` 从 0.2.0 起真正跨行。
 - `begin`/`end` 支持与其它语句同行（`... then begin`、`do begin`）。
-- 关键字表按官方 Actions 列表补全。
+- 关键字表按官方 Actions 列表补全；短语与单位单独成层。
+- `if`/`while` 行末回车由扩展插入 `begin … end`（不再依赖自动缩进）。

@@ -3,6 +3,7 @@ import { analyzeDetailed } from './analysis/analyze';
 import type { AnalyzeResult } from './analysis/analyze';
 import type { Severity } from './analysis/types';
 import { readAnalyzeOptions } from './config';
+import { registerEditorFeatures } from './features/register';
 import { LANGUAGE_ID } from './language/spec';
 
 const DEBOUNCE_MS = 200;
@@ -167,6 +168,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   }
   refreshActiveStatus();
+  registerEditorFeatures(context);
 }
 
 export function deactivate(): void {

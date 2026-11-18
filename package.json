@@ -2,7 +2,7 @@
   "name": "automod-language",
   "displayName": "AutoMod Language Support",
   "description": "AutoMod 逻辑控制程序（.m）的语法高亮与静态检查",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "publisher": "automod-local",
   "license": "MIT",
   "repository": {
@@ -70,6 +70,17 @@
       {
         "command": "automod.associateFile",
         "title": "AutoMod: 将当前文件关联为 AutoMod 模型"
+      },
+      {
+        "command": "automod.enter",
+        "title": "AutoMod: 换行（自动生成 begin/end 块）"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "automod.enter",
+        "key": "enter",
+        "when": "editorTextFocus && editorLangId == automod && !inSnippetMode && !editorReadonly"
       }
     ],
     "menus": {
@@ -80,6 +91,14 @@
           "group": "navigation"
         }
       ]
+    },
+    "configurationDefaults": {
+      "[automod]": {
+        "editor.wordBasedSuggestions": false,
+        "editor.suggest.showWords": false,
+        "editor.occurrencesHighlight": "off",
+        "editor.acceptSuggestionOnEnter": "off"
+      }
     },
     "configuration": {
       "title": "AutoMod",
@@ -137,6 +156,21 @@
           "type": "number",
           "default": 2048,
           "description": "超过该大小的模型文件跳过静态检查（KB）。"
+        },
+        "automod.editor.symbolHighlight": {
+          "type": "boolean",
+          "default": true,
+          "description": "光标停在已声明的名字（变量、属性、过程等）上时，高亮全文同名引用；停在 begin/end 上时高亮配对的另一端。"
+        },
+        "automod.editor.completion": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用 AutoMod 补全：关键字、固定搭配、时间单位、内建函数与本文件声明的名字（不使用 VS Code 的单词联想）。"
+        },
+        "automod.editor.autoBegin": {
+          "type": "boolean",
+          "default": true,
+          "description": "在 if…then、while…do、for each…do 行末按 Enter 时，自动插入 begin / 空行 / end，并把光标放在空行。"
         }
       }
     }

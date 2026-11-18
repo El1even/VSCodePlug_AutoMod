@@ -19,6 +19,9 @@
       "include": "#numbers"
     },
     {
+      "include": "#phrases"
+    },
+    {
       "include": "#keywords"
     },
     {
@@ -33,11 +36,18 @@
       "patterns": [
         {
           "name": "comment.block.automod",
-          "match": "/\\*[\\s\\S]*?\\*/"
-        },
-        {
-          "name": "invalid.illegal.unterminated-comment.automod",
-          "match": "/\\*[\\s\\S]*"
+          "begin": "/\\*",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.begin.automod"
+            }
+          },
+          "end": "\\*/",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.end.automod"
+            }
+          }
         },
         {
           "name": "comment.line.automod",
@@ -127,11 +137,27 @@
         }
       ]
     },
+    "phrases": {
+      "patterns": [
+        {
+          "name": "keyword.control.automod",
+          "match": "(?i)\\b(in\\s+case\\s+order\\s+not\\s+filled|all\\s+loads\\s+satisfying|wait\\s+to\\s+be\\s+ordered|defined\\s+velocity|load\\s+list\\s+first|passing\\s+station|load\\s+list\\s+last|absolute\\s+clock|current\\s+loads|average\\s+loads|current\\s+value|backorder\\s+on|take\\s+down|for\\s+each|bring\\s+up)\\b"
+        }
+      ]
+    },
     "keywords": {
       "patterns": [
         {
           "name": "keyword.control.automod",
-          "match": "(?i)\\b(begin|end|model|initialization|function|procedure|subroutine|arriving|departing|leaving|add|bring|up|take|down|break|call|cancel|choose|claim|clone|close|configure|continue|create|decrement|delete|dispatch|display|do|until|free|get|increment|insert|move|into|onto|to|from|on|via|open|order|plot|preempt|print|read|release|remove|reserve|return|rotate|scale|schedule|send|set|tabulate|terminate|translate|travel|undisplay|use|wait|while|for|each|in|by|is|this|die|if|then|else|and|or|not|true|false|of|type|nlt|writing|save|result|as|be|ordered)\\b"
+          "match": "(?i)\\b(begin|end|model|initialization|function|procedure|subroutine|arriving|departing|leaving|add|bring|up|take|down|break|call|cancel|choose|claim|clone|close|configure|continue|create|decrement|delete|dispatch|display|do|until|free|get|increment|insert|move|into|onto|to|from|on|via|open|order|plot|preempt|print|read|release|remove|reserve|return|rotate|scale|schedule|send|set|tabulate|terminate|translate|travel|undisplay|use|wait|while|for|each|in|by|is|this|die|if|then|else|and|or|not|true|false|of|type|nlt|writing|save|result|as|be|ordered|satisfying)\\b"
+        },
+        {
+          "name": "keyword.other.qualifier.automod",
+          "match": "(?i)\\b(current|average|defined|passing|absolute)\\b"
+        },
+        {
+          "name": "keyword.other.unit.automod",
+          "match": "(?i)\\b(sec|min|hr)\\b"
         },
         {
           "name": "keyword.operator.word.automod",
@@ -139,7 +165,7 @@
         },
         {
           "name": "constant.language.automod",
-          "match": "(?i)\\b(true|false)\\b"
+          "match": "(?i)\\b(true|false|null)\\b"
         },
         {
           "name": "keyword.other.end.automod",

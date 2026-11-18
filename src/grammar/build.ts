@@ -3,8 +3,12 @@ import {
   CONTROL_KEYWORDS,
   DECLARATION_KEYWORDS,
   LANGUAGE_NAME,
+  LITERAL_KEYWORDS,
+  PHRASE_KEYWORDS,
+  QUALIFIER_KEYWORDS,
   SCOPE_NAME,
   SYSTEM_TYPES,
+  UNIT_KEYWORDS,
 } from '../language/spec';
 
 export interface TextMateGrammar {
@@ -26,6 +30,18 @@ const systemTypeRegex = (): string =>
 
 const alternation = (words: readonly string[]): string => words.map(escapeRegex).join('|');
 
+/** 多词短语转正则：词间允许任意空白，长短语优先。 */
+const phraseRegex = (): string =>
+  [...PHRASE_KEYWORDS]
+    .sort((a, b) => b.length - a.length)
+    .map((phrase) =>
+      phrase
+        .split(/\s+/)
+        .map(escapeRegex)
+        .join('\\s+'),
+    )
+    .join('|');
+
 const NAME = '[A-Za-z_$][A-Za-z0-9_$]*';
 
 export function buildGrammar(): TextMateGrammar {
@@ -40,6 +56,7 @@ export function buildGrammar(): TextMateGrammar {
       { include: '#blocks' },
       { include: '#declarations' },
       { include: '#numbers' },
+      { include: '#phrases' },
       { include: '#keywords' },
       { include: '#builtins' },
       { include: '#operators' },
@@ -48,12 +65,17 @@ export function buildGrammar(): TextMateGrammar {
       comments: {
         patterns: [
           {
+            // TextMate 的 match 规则逐行匹配，[\s\S] 无法跨行；
+            // 多行注释必须用 begin/end 才能覆盖到 */ 所在行。
             name: 'comment.block.automod',
-            match: '/\\*[\\s\\S]*?\\*/',
-          },
-          {
-            name: 'invalid.illegal.unterminated-comment.automod',
-            match: '/\\*[\\s\\S]*',
+            begin: '/\\*',
+            beginCaptures: {
+              '0': { name: 'punctuation.definition.comment.begin.automod' },
+            },
+            end: '\\*/',
+            endCaptures: {
+              '0': { name: 'punctuation.definition.comment.end.automod' },
+            },
           },
           {
             name: 'comment.line.automod',
@@ -129,6 +151,14 @@ export function buildGrammar(): TextMateGrammar {
           },
         ],
       },
+      phrases: {
+        patterns: [
+          {
+            name: 'keyword.control.automod',
+            match: `(?i)\\b(${phraseRegex()})\\b`,
+          },
+        ],
+      },
       keywords: {
         patterns: [
           {
@@ -136,12 +166,20 @@ export function buildGrammar(): TextMateGrammar {
             match: `(?i)\\b(${alternation(CONTROL_KEYWORDS)})\\b`,
           },
           {
+            name: 'keyword.other.qualifier.automod',
+            match: `(?i)\\b(${alternation(QUALIFIER_KEYWORDS)})\\b`,
+          },
+          {
+            name: 'keyword.other.unit.automod',
+            match: `(?i)\\b(${alternation(UNIT_KEYWORDS)})\\b`,
+          },
+          {
             name: 'keyword.operator.word.automod',
             match: `(?i)\\b(${alternation(['and', 'or', 'not'])})\\b`,
           },
           {
             name: 'constant.language.automod',
-            match: `(?i)\\b(${alternation(['true', 'false'])})\\b`,
+            match: `(?i)\\b(${alternation(LITERAL_KEYWORDS)})\\b`,
           },
           {
             name: 'keyword.other.end.automod',

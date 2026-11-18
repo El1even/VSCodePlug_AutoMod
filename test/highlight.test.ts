@@ -47,6 +47,19 @@ async function tokenize(line: string): Promise<IToken[]> {
   return grammar.tokenizeLine(line, INITIAL).tokens;
 }
 
+/** 逐行 tokenize，保留跨行规则状态（块注释必须这样测）。 */
+async function tokenizeLines(lines: readonly string[]): Promise<IToken[][]> {
+  const registry = await getRegistry();
+  const grammar = await registry.loadGrammar('source.automod');
+  assert.ok(grammar, '语法未能加载');
+  let stack = INITIAL;
+  return lines.map((line) => {
+    const result = grammar.tokenizeLine(line, stack);
+    stack = result.ruleStack;
+    return result.tokens;
+  });
+}
+
 test('语法能被 vscode-textmate 加载（Oniguruma 正则合法）', async () => {
   const tokens = await tokenize('begin process P');
   assert.ok(tokens.length > 0);
@@ -108,4 +121,55 @@ test('语句关键字着色', async () => {
   const tokens = await tokenize(line);
   assert.equal(scopeOf(tokens, line, line.indexOf('move')), 'keyword.control.automod');
   assert.equal(scopeOf(tokens, line, line.indexOf('to')), 'keyword.control.automod');
+});
+
+test('块注释跨行着色（begin/end 规则）', async () => {
+  const lines = ['/* 第一行', '   第二行仍是注释', '*/ set V_x to 1'];
+  const tokens = await tokenizeLines(lines);
+  assert.equal(scopeOf(tokens[1], lines[1], lines[1].indexOf('第二行')), 'comment.block.automod');
+  assert.equal(scopeOf(tokens[2], lines[2], lines[2].indexOf('*/')), 'punctuation.definition.comment.end.automod');
+  assert.equal(scopeOf(tokens[2], lines[2], lines[2].indexOf('set')), 'keyword.control.automod');
+});
+
+test('多词固定搭配着色', async () => {
+  const line = 'order all loads satisfying A_Type = 7 from OL_Wait to continue';
+  const tokens = await tokenize(line);
+  assert.equal(scopeOf(tokens, line, line.indexOf('all')), 'keyword.control.automod');
+  assert.equal(scopeOf(tokens, line, line.indexOf('satisfying')), 'keyword.control.automod');
+});
+
+test('load list first 与 current value 短语着色', async () => {
+  const line = 'set V_count to V_x(thePhotoeye load list first A_lane)';
+  const tokens = await tokenize(line);
+  assert.equal(scopeOf(tokens, line, line.indexOf('load')), 'keyword.control.automod');
+  assert.equal(scopeOf(tokens, line, line.indexOf('first')), 'keyword.control.automod');
+
+  const value = 'set V_y to V_z current value';
+  const valueTokens = await tokenize(value);
+  assert.equal(scopeOf(valueTokens, value, value.indexOf('current')), 'keyword.control.automod');
+  assert.equal(scopeOf(valueTokens, value, value.indexOf('value')), 'keyword.control.automod');
+});
+
+test('属性量词 current/average 等着色为 qualifier', async () => {
+  const line = 'set V_x to average count';
+  const tokens = await tokenize(line);
+  assert.equal(scopeOf(tokens, line, line.indexOf('average')), 'keyword.other.qualifier.automod');
+});
+
+test('satisfying 单独出现也着色', async () => {
+  const line = 'order 3 loads satisfying A_Type = 7';
+  const tokens = await tokenize(line);
+  assert.equal(scopeOf(tokens, line, line.indexOf('satisfying')), 'keyword.control.automod');
+});
+
+test('时间单位 sec/min/hr 着色', async () => {
+  for (const unit of ['sec', 'min', 'hr']) {
+    const line = `wait for 10 ${unit}`;
+    const tokens = await tokenize(line);
+    assert.equal(
+      scopeOf(tokens, line, line.indexOf(unit)),
+      'keyword.other.unit.automod',
+      `${unit} 应高亮为时间单位`,
+    );
+  }
 });
