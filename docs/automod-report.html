@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AutoMod Language Support · 项目汇报</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#0f172a; --muted:#5b6b84;
+    --line:#e3e9f2; --brand:#2563eb; --brand2:#06b6d4;
+    --ok:#16a34a; --warn:#d97706; --err:#dc2626; --hint:#64748b;
+    --nav:#0b1220; --nav2:#101b30;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 12px 32px rgba(15,23,42,.07);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.7; font-size:15.5px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--brand); text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- 侧边导航 ---------- */
+  .toc{
+    position:fixed; inset:0 auto 0 0; width:248px; z-index:20;
+    background:linear-gradient(180deg,var(--nav),var(--nav2));
+    color:#cbd5e1; padding:26px 18px; overflow:auto;
+  }
+  .toc .brand{display:flex; align-items:center; gap:10px; margin-bottom:22px; color:#fff}
+  .toc .logo{
+    width:34px;height:34px;border-radius:9px;flex:0 0 34px;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+    display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;
+  }
+  .toc .brand b{font-size:15px; letter-spacing:.2px}
+  .toc .brand small{display:block;color:#7c8ba3;font-weight:400;font-size:11.5px}
+  .toc nav{display:flex;flex-direction:column;gap:2px}
+  .toc a{
+    color:#a9b6cc; padding:7px 10px; border-radius:8px; font-size:13.5px;
+    border-left:2px solid transparent; text-decoration:none; transition:.15s;
+  }
+  .toc a:hover{background:rgba(255,255,255,.06); color:#fff}
+  .toc a.active{background:rgba(37,99,235,.18); color:#fff; border-left-color:var(--brand2)}
+  .toc .foot{margin-top:24px; padding-top:16px; border-top:1px solid rgba(255,255,255,.09); font-size:12px; color:#64748b}
+
+  /* ---------- 内容 ---------- */
+  main{margin-left:248px; padding:34px 40px 80px; max-width:1180px}
+  section{scroll-margin-top:24px; margin-bottom:46px}
+  .sec-head{display:flex; align-items:center; gap:12px; margin:0 0 18px}
+  .sec-head .no{
+    width:30px;height:30px;border-radius:9px; flex:0 0 30px;
+    background:#e8efff; color:var(--brand); font-weight:700; font-size:13px;
+    display:grid; place-items:center;
+  }
+  .sec-head h2{margin:0; font-size:23px; letter-spacing:.2px}
+  .sec-head p{margin:0; color:var(--muted); font-size:13.5px}
+  .lead{color:var(--muted); max-width:78ch}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; overflow:hidden; border-radius:22px; padding:42px 44px 30px;
+    background:
+      radial-gradient(900px 400px at 88% -10%, rgba(6,182,212,.22), transparent 60%),
+      radial-gradient(700px 380px at 8% 110%, rgba(37,99,235,.28), transparent 60%),
+      linear-gradient(135deg,#0b1220,#13223c 60%,#0e1a2e);
+    color:#fff; box-shadow:var(--shadow); margin-bottom:26px;
+  }
+  .hero::after{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.35;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(600px 260px at 70% 0%,#000,transparent 75%);
+  }
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#9fb4d4;letter-spacing:.16em;text-transform:uppercase}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--brand2);box-shadow:0 0 0 4px rgba(6,182,212,.18)}
+  .hero h1{margin:14px 0 10px; font-size:40px; line-height:1.2; letter-spacing:.3px}
+  .hero h1 span{background:linear-gradient(90deg,#93c5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .sub{color:#b6c6de; max-width:68ch; font-size:15.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{
+    font-size:12.5px;padding:5px 11px;border-radius:999px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); color:#dbe6f6;
+  }
+  .chip.hot{background:rgba(6,182,212,.16);border-color:rgba(6,182,212,.35);color:#a5f3fc}
+  .hero-actions{position:relative;display:flex;gap:10px;margin-top:18px;z-index:2}
+  .btn{
+    border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.1); color:#fff;
+    padding:9px 15px;border-radius:10px;font-size:13px;cursor:pointer;transition:.15s;
+  }
+  .btn:hover{background:rgba(255,255,255,.18)}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));border-color:transparent;font-weight:600}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px;position:relative;z-index:2}
+  .kpi{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:14px 16px}
+  .kpi b{display:block;font-size:26px;line-height:1.2;letter-spacing:.3px}
+  .kpi span{color:#9db0cb;font-size:12.5px}
+
+  /* ---------- 卡片 ---------- */
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px; box-shadow:var(--shadow);
+  }
+  .card h3{margin:0 0 8px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+  .card p{margin:0;color:var(--muted);font-size:13.8px}
+  .card ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13.6px}
+  .card li{margin:3px 0}
+  .icon{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:0 0 30px;
+    background:#eaf1ff;color:var(--brand);font-size:15px;
+  }
+  .icon.cyan{background:#e6fbfe;color:#0891b2}
+  .icon.green{background:#e9f8ef;color:#15803d}
+  .icon.amber{background:#fdf3e3;color:#b45309}
+
+  /* ---------- 表格 ---------- */
+  .table-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13.8px}
+  th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  th{background:#f8fafd;color:#334155;font-weight:600;font-size:12.8px;letter-spacing:.02em}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fbfcff}
+  td code,code.inline{
+    background:#eef2fa;color:#1e3a8a;padding:1px 6px;border-radius:5px;
+    font-family:"Cascadia Mono","Consolas",monospace;font-size:12.5px;
+  }
+  td code{overflow-wrap:anywhere}
+  .sev{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+  .sev.error{background:#fdecec;color:#b91c1c}
+  .sev.warning{background:#fdf3e3;color:#b45309}
+  .sev.hint{background:#eef2f7;color:#475569}
+
+  /* ---------- 架构图 ---------- */
+  .arch{display:flex;flex-direction:column;gap:8px}
+  .layer{
+    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);
+    border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);
+  }
+  .layer.l1{border-left-color:#2563eb}
+  .layer.l2{border-left-color:#0891b2}
+  .layer.l3{border-left-color:#7c3aed}
+  .layer.l4{border-left-color:#059669}
+  .layer-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .layer-head .tag{
+    font-size:11px;font-weight:700;letter-spacing:.1em;color:#fff;background:#334155;
+    padding:2px 8px;border-radius:6px;
+  }
+  .layer.l1 .tag{background:#2563eb}
+  .layer.l2 .tag{background:#0891b2}
+  .layer.l3 .tag{background:#7c3aed}
+  .layer.l4 .tag{background:#059669}
+  .layer-head b{font-size:14.5px}
+  .layer-head small{color:var(--muted);font-size:12.5px}
+  .nodes{display:flex;flex-wrap:wrap;gap:7px}
+  .node{
+    font-size:12.3px;background:#f4f7fc;border:1px solid #e2e8f4;color:#334155;
+    padding:3px 9px;border-radius:7px;font-family:"Cascadia Mono","Consolas",monospace;
+  }
+  .arrow{display:flex;align-items:center;gap:10px;color:#94a3b8;font-size:12px;padding-left:22px}
+  .arrow::before{content:"";width:1px;height:14px;background:#cbd5e1}
+  .arch-side{margin-top:10px;font-size:12.8px;color:var(--muted)}
+
+  /* ---------- 流程 ---------- */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .step{
+    background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;
+    font-size:12.8px;color:#334155;box-shadow:0 1px 2px rgba(15,23,42,.04);
+  }
+  .step b{display:block;font-size:11px;color:var(--brand);letter-spacing:.08em;margin-bottom:2px}
+  .flow .sep{color:#94a3b8;font-size:16px}
+
+  /* ---------- 时间线 ---------- */
+  .timeline{position:relative;margin-left:8px;padding-left:24px;border-left:2px solid #dbe4f3}
+  .titem{position:relative;padding:0 0 20px 4px}
+  .titem:last-child{padding-bottom:0}
+  .titem::before{
+    content:"";position:absolute;left:-31px;top:4px;width:12px;height:12px;border-radius:50%;
+    background:#fff;border:2px solid var(--brand);
+  }
+  .titem.done::before{background:var(--brand)}
+  .titem .ver{font-weight:700;font-size:14px}
+  .titem .date{color:#94a3b8;font-size:12px;margin-left:8px}
+  .titem p{margin:2px 0 0;color:var(--muted);font-size:13.4px}
+
+  /* ---------- 条形 ---------- */
+  .bars{display:flex;flex-direction:column;gap:9px}
+  .bar{display:grid;grid-template-columns:190px 1fr 54px;align-items:center;gap:12px;font-size:12.8px}
+  .bar .name{color:#334155;font-family:"Cascadia Mono","Consolas",monospace;font-size:12.2px}
+  .track{height:9px;background:#eef2f8;border-radius:999px;overflow:hidden}
+  .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#06b6d4)}
+  .bar .val{text-align:right;color:var(--muted)}
+
+  /* ---------- 提示块 ---------- */
+  .callout{
+    border-radius:12px;padding:13px 16px;font-size:13.5px;border:1px solid;
+    background:#f0f6ff;border-color:#dbe7ff;color:#1e3a8a;
+  }
+  .callout.warn{background:#fffaf0;border-color:#fde8c3;color:#92400e}
+  .callout b{font-weight:700}
+
+  /* ---------- 代码 ---------- */
+  pre{
+    margin:10px 0 0;background:#0f172a;color:#dbe6f6;border-radius:12px;padding:14px 16px;
+    overflow:auto;font-size:12.6px;line-height:1.6;
+    font-family:"Cascadia Mono","Consolas",monospace;
+  }
+  pre .c{color:#7c8ba3}
+  pre .k{color:#93c5fd}
+  pre .s{color:#a7f3d0}
+
+  footer{margin-left:248px;padding:0 40px 50px;color:#8a99b0;font-size:12.5px}
+
+  /* ---------- 打印 ---------- */
+  @page{size:A4;margin:14mm}
+  @media print{
+    body{background:#fff;font-size:11.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .toc,.hero-actions,.no-print{display:none !important}
+    main,footer{margin:0;padding:0;max-width:none}
+    .hero{box-shadow:none;border-radius:0;padding:26px 24px;background:#0b1220 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .card,.layer,.table-wrap,pre{box-shadow:none}
+    section{margin-bottom:22px; page-break-inside:avoid}
+    .hero h1{font-size:26pt}
+    a{color:#1d4ed8}
+    .kpis{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (max-width:1080px){
+    .toc{position:static;width:auto;inset:auto;padding:14px 16px}
+    .toc nav{flex-direction:row;flex-wrap:wrap}
+    .toc .brand{margin-bottom:10px}
+    .toc .foot{display:none}
+    main{margin-left:0;padding:22px 18px 60px}
+    footer{margin-left:0;padding:0 18px 40px}
+    .hero{padding:28px 22px 24px}
+    .hero-actions{position:static;margin-top:16px}
+    .g2,.g3,.g4{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .bar{grid-template-columns:130px 1fr 44px}
+  }
+</style>
+</head>
+<body>
+
+<aside class="toc no-print">
+  <div class="brand">
+    <div class="logo">AM</div>
+    <div><b>AutoMod 语言支持</b><small>项目汇报 · v0.1.4</small></div>
+  </div>
+  <nav id="toc-nav">
+    <a href="#s1">01 背景与问题</a>
+    <a href="#s2">02 目标与范围</a>
+    <a href="#s3">03 功能总览</a>
+    <a href="#s4">04 系统架构</a>
+    <a href="#s5">05 数据流</a>
+    <a href="#s6">06 语法建模</a>
+    <a href="#s7">07 静态检查规则</a>
+    <a href="#s8">08 工程质量</a>
+    <a href="#s9">09 双版本交付</a>
+    <a href="#s10">10 迭代里程碑</a>
+    <a href="#s11">11 关键决策</a>
+    <a href="#s12">12 量化指标</a>
+    <a href="#s13">13 限制与路线</a>
+    <a href="#s14">14 附录</a>
+  </nav>
+  <div class="foot">
+    AutoMod Language Support<br />
+    2026-11 · 仅内部展示
+  </div>
+</aside>
+
+<main>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="eyebrow"><span class="dot"></span> PROJECT REPORT · 2026-11</div>
+    <h1>AutoMod <span>Language Support</span></h1>
+    <p class="sub">
+      为 AutoMod 逻辑控制程序（<code class="inline" style="background:rgba(255,255,255,.12);color:#e0f2fe">.m</code>）
+      打造的 VS Code 扩展：打开即高亮、编辑即检查、同一份代码双版本交付。
+      本报告说明项目要解决的问题、语言建模方式、系统架构、质量保障与演进路线。
+    </p>
+    <div class="chips">
+      <span class="chip hot">v0.1.4</span>
+      <span class="chip">16 条检查规则</span>
+      <span class="chip">41 项自动化测试</span>
+      <span class="chip">4 个真实工程 0 误报</span>
+      <span class="chip">VS Code 1.74 / 1.85 双版本</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><b>1,764</b><span>行 TypeScript（src）</span></div>
+      <div class="kpi"><b>16</b><span>条静态检查规则</span></div>
+      <div class="kpi"><b>41</b><span>项自动化测试</span></div>
+      <div class="kpi"><b>2</b><span>个可安装 VSIX</span></div>
+    </div>
+
+    <div class="hero-actions no-print">
+      <button class="btn primary" onclick="window.print()">打印 / 另存为 PDF</button>
+      <a class="btn" href="https://github.com/El1even/VSCodePlug_AutoMod" target="_blank" rel="noreferrer">GitHub 仓库</a>
+    </div>
+  </header>
+
+  <!-- 01 -->
+  <section id="s1">
+    <div class="sec-head"><div class="no">01</div><div><h2>背景与问题</h2><p>为什么需要为 AutoMod 做一个编辑器扩展</p></div></div>
+    <p class="lead">
+      AutoMod 是面向制造、物流与半导体 AMHS 的离散事件仿真软件。模型中的工艺逻辑写在
+      <code class="inline">.m</code> 源文件里，由 <code class="inline">begin … end</code> 块、过程头、动作语句、
+      条件与分布函数组成。它长期缺少现代编辑器支持：
+    </p>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="icon">⌨</span>没有语法高亮</h3>
+        <p>关键字、注释、字符串、分布函数全部同色，长逻辑文件阅读成本高，新手容易把 <code class="inline">begin/end</code> 写错位置。</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon amber">!</span>错误发现太晚</h3>
+        <p>块不闭合、目标 process 拼写错误、重复声明，往往到编译或仿真运行时才暴露，排查一轮要重新加载模型。</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon cyan">⇄</span>环境版本分裂</h3>
+        <p>现场既有 VS Code 1.74.2 的老机器，也有 1.85+ 的新环境；扩展的 engines 声明决定了能否安装，必须同时交付。</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <b>关键输入：</b>项目后期拿到了 AutoMod 12.6 的官方帮助集（17 个 CHM，约 34 MB）。其中的
+      <code class="inline">syntax.chm</code> 含 563 个语法主题页，成为关键字、注释、块规则与函数库的权威依据。
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="s2">
+    <div class="sec-head"><div class="no">02</div><div><h2>目标与范围</h2><p>首版做什么、不做什么</p></div></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="icon green">✓</span>本期目标</h3>
+        <ul>
+          <li>打开 <code class="inline">.m</code> 即获得准确的语法高亮</li>
+          <li>编辑/保存时自动做结构、引用、质量三类检查</li>
+          <li>折叠、自动缩进、注释切换等基础编辑体验</li>
+          <li>同一份源码产出 1.74+ 与 1.85+ 两个安装包</li>
+          <li>可回归：单测 + 真实工程 + 官方手册三重校验</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="icon">✕</span>明确不做（本期）</h3>
+        <ul>
+          <li>代码补全、跳转定义、重命名（下一阶段）</li>
+          <li>跨文件符号索引（<code class="inline">.m</code> ↔ <code class="inline">.mdl</code>）</li>
+          <li>编译器级语义分析、数据流分析</li>
+          <li>发布到 VS Code Marketplace（当前为本地 VSIX）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warn" style="margin-top:16px">
+      <b>设计原则：</b>宁可漏报，不可误报。真实逻辑文件里引用的 queue、resource 大多声明在模型文件中，
+      因此引用类检查只在“本文件确有声明”时启用；无法判定的写法一律放过。
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="s3">
+    <div class="sec-head"><div class="no">03</div><div><h2>功能总览</h2><p>四个能力面，覆盖“读、写、查、装”</p></div></div>
+    <div class="grid g4">
+      <div class="card"><h3><span class="icon">Aa</span>语法高亮</h3><p>块头、系统类型、动作关键字、字符串、数字、内建函数、<code class="inline">//</code> 与 <code class="inline">/* */</code> 注释。</p></div>
+      <div class="card"><h3><span class="icon amber">⚠</span>静态检查</h3><p>16 条规则、Problems 面板、行内波浪线、状态栏计数；200 ms 防抖，单文件最多 500 条。</p></div>
+      <div class="card"><h3><span class="icon cyan">⌘</span>编辑辅助</h3><p><code class="inline">begin … end</code> 折叠、回车自动缩进、注释快捷键、语言模式切换命令。</p></div>
+      <div class="card"><h3><span class="icon green">⇩</span>双版本交付</h3><p>1.74.2 与 1.85+ 各一个 VSIX，显示名与文件名均带版本标识，避免装错。</p></div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <thead><tr><th style="width:26%">使用场景</th><th>行为</th></tr></thead>
+        <tbody>
+          <tr><td>打开 <code class="inline">.m</code> 文件</td><td>按语言 <code class="inline">automod</code> 激活扩展，状态栏出现 AutoMod，Problems 面板给出诊断</td></tr>
+          <tr><td>修改逻辑</td><td>停止输入 200 ms 后重新分析；配置变更时全量重查</td></tr>
+          <tr><td>文件过大</td><td>超过 <code class="inline">automod.maxFileSizeKB</code>（默认 2048 KB）跳过检查，状态栏提示</td></tr>
+          <tr><td>与 MATLAB 冲突</td><td>命令面板执行“关联为 AutoMod 模型”，或按目录配置 <code class="inline">files.associations</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="s4">
+    <div class="sec-head"><div class="no">04</div><div><h2>系统架构</h2><p>四层结构：宿主、编排、语言前端、语言资产</p></div></div>
+    <p class="lead">
+      核心思路是把“能单测的逻辑”与“只能用 VS Code 验证的部分”彻底分开：
+      第 2、3 层不 import <code class="inline">vscode</code>，在 Node 下即可直接跑规则与解析测试。
+    </p>
+
+    <div class="arch" style="margin-top:18px">
+      <div class="layer l1">
+        <div class="layer-head"><span class="tag">L1</span><b>VS Code 宿主层</b><small>激活、事件、UI</small></div>
+        <div class="nodes">
+          <span class="node">extension.ts</span>
+          <span class="node">config.ts</span>
+          <span class="node">DiagnosticCollection</span>
+          <span class="node">StatusBar</span>
+          <span class="node">Commands</span>
+          <span class="node">Debounce 200ms</span>
+        </div>
+      </div>
+      <div class="arrow">调用 analyze(text, options)</div>
+
+      <div class="layer l2">
+        <div class="layer-head"><span class="tag">L2</span><b>分析编排层</b><small>纯 TypeScript，可单测</small></div>
+        <div class="nodes">
+          <span class="node">analyze.ts</span>
+          <span class="node">settings.ts</span>
+          <span class="node">规则开关</span>
+          <span class="node">级别覆盖</span>
+          <span class="node">去重 / 排序 / 截断</span>
+        </div>
+      </div>
+      <div class="arrow">按规则聚合诊断</div>
+
+      <div class="layer l3">
+        <div class="layer-head"><span class="tag">L3</span><b>语言前端 + 规则集</b><small>纯 TypeScript，可单测</small></div>
+        <div class="nodes">
+          <span class="node">lexer.ts</span>
+          <span class="node">parser.ts</span>
+          <span class="node">symbols.ts</span>
+          <span class="node">rules/structural.ts</span>
+          <span class="node">rules/references.ts</span>
+          <span class="node">rules/quality.ts</span>
+        </div>
+      </div>
+      <div class="arrow">同一份定义生成高亮与关键字表</div>
+
+      <div class="layer l4">
+        <div class="layer-head"><span class="tag">L4</span><b>语言资产层</b><small>单一事实源 + 生成物</small></div>
+        <div class="nodes">
+          <span class="node">spec.ts（唯一事实源）</span>
+          <span class="node">grammar/build.ts</span>
+          <span class="node">syntaxes/automod.tmLanguage.json</span>
+          <span class="node">language-configuration.json</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="icon">◇</span>为什么这样分层</h3>
+        <ul>
+          <li><b>可测性：</b>L2/L3 无 VS Code 依赖，<code class="inline">node:test</code> 直接跑，无需启动 Extension Host。</li>
+          <li><b>一致性：</b>关键字、注释符只在 <code class="inline">spec.ts</code> 定义一次，词法器与 tmLanguage 同源。</li>
+          <li><b>可替换：</b>后续若升级为 Language Server，只需把 L2/L3 搬到 server 进程，L1 保持薄。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="icon cyan">⚙</span>构建期与测试期</h3>
+        <ul>
+          <li><code class="inline">tsc</code> 编译到 <code class="inline">out/</code>，CommonJS、ES2021，兼容 VS Code 1.74 的 Node 16。</li>
+          <li><code class="inline">scripts/gen-grammar.ts</code> 从 spec 生成语法 JSON，测试断言生成物未漂移。</li>
+          <li><code class="inline">scripts/package-variants.ts</code> 在 <code class="inline">dist/</code> 暂存两份清单并分别调用 vsce。</li>
+          <li>测试用真实的 <code class="inline">vscode-textmate</code> + Oniguruma 加载语法，验证正则合法与 token scope。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="s5">
+    <div class="sec-head"><div class="no">05</div><div><h2>数据流</h2><p>编辑诊断与语法高亮是两条独立通路</p></div></div>
+
+    <h3 style="font-size:15px;margin:0 0 10px">诊断通路（按需触发）</h3>
+    <div class="flow">
+      <div class="step"><b>事件</b>文档变更 / 打开 / 保存</div><span class="sep">→</span>
+      <div class="step"><b>调度</b>200 ms 防抖</div><span class="sep">→</span>
+      <div class="step"><b>分析</b>analyze(text, options)</div><span class="sep">→</span>
+      <div class="step"><b>聚合</b>三类规则 → 去重排序</div><span class="sep">→</span>
+      <div class="step"><b>呈现</b>DiagnosticCollection + 状态栏</div>
+    </div>
+
+    <h3 style="font-size:15px;margin:24px 0 10px">高亮通路（零运行时开销）</h3>
+    <div class="flow">
+      <div class="step"><b>资产</b>tmLanguage.json</div><span class="sep">→</span>
+      <div class="step"><b>引擎</b>VS Code tokenization / Oniguruma</div><span class="sep">→</span>
+      <div class="step"><b>结果</b>scope → 颜色主题</div>
+    </div>
+
+    <div class="callout" style="margin-top:18px">
+      <b>性能约束：</b>单次分析是 O(n) 扫描；243 KB 模型实测约 44 ms。超过阈值直接跳过并提示，保证大文件不卡编辑器。
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="s6">
+    <div class="sec-head"><div class="no">06</div><div><h2>语法建模</h2><p>以官方手册为准，而不是“看起来像”</p></div></div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="icon">⌗</span>词法</h3>
+        <ul>
+          <li>行注释 <code class="inline">//</code>，块注释 <code class="inline">/* … */</code>（手册纠正了早期 <code class="inline">!</code> 的误判）</li>
+          <li>字符串支持转义，跨行未闭合报 AM001</li>
+          <li>数字含小数与指数；运算符 <code class="inline">+ - * / % ^</code> 与 <code class="inline">&lt; &gt; &lt;= &gt;= &lt;&gt; =</code></li>
+          <li>容错扫描：未知字符产出 error token，绝不抛异常</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="icon">▤</span>块结构</h3>
+        <ul>
+          <li><code class="inline">begin … end</code> 是唯一的分组边界；<code class="inline">if/while/do…until/for each</code> 自身不带 <code class="inline">end</code></li>
+          <li><code class="inline">begin</code> 可匿名，也可与 <code class="inline">then</code>/<code class="inline">do</code> 同行</li>
+          <li>按 token 扫描块边界，而不是按行首关键字</li>
+          <li>语句按块标记切段，未知语句按普通语句跳过</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <thead><tr><th style="width:34%">块头写法</th><th>语义</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">begin P_in arriving</code></td><td>process 到达逻辑块</td></tr>
+          <tr><td><code class="inline">begin P_in arriving procedure</code></td><td>显式声明为过程</td></tr>
+          <tr><td><code class="inline">begin P_load leaving procedure</code></td><td>离开过程</td></tr>
+          <tr><td><code class="inline">begin F_calc function</code></td><td>函数</td></tr>
+          <tr><td><code class="inline">begin model initialization function</code></td><td>模型初始化函数（特殊处理，不当作模型外壳）</td></tr>
+          <tr><td><code class="inline">begin</code></td><td>匿名块，仅用于把多条语句组合成一个复合动作</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout" style="margin-top:14px">
+      <b>单一事实源：</b><code class="inline">spec.ts</code> 里的关键字、系统类型、内建函数同时驱动词法器与高亮语法；
+      构建时生成 <code class="inline">syntaxes/automod.tmLanguage.json</code>，单测比对“生成结果是否与仓库一致”，杜绝两份列表漂移。
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="s7">
+    <div class="sec-head"><div class="no">07</div><div><h2>静态检查规则</h2><p>16 条规则，按“结构 / 引用 / 质量”分级</p></div></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:12%">代码</th><th style="width:14%">级别</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>AM001</code></td><td><span class="sev error">error</span></td><td>字符串或块注释未闭合</td></tr>
+          <tr><td><code>AM002</code></td><td><span class="sev error">error</span></td><td>多余的 <code class="inline">end</code>：没有匹配的 <code class="inline">begin</code></td></tr>
+          <tr><td><code>AM003</code></td><td><span class="sev error">error</span></td><td><code class="inline">begin</code> 未闭合（缺少 <code class="inline">end</code>）</td></tr>
+          <tr><td><code>AM004</code></td><td><span class="sev error">error</span></td><td>同一作用域内重复的块名</td></tr>
+          <tr><td><code>AM006</code></td><td><span class="sev error">error</span></td><td><code class="inline">end model</code> 之后仍有内容</td></tr>
+          <tr><td><code>AM007</code></td><td><span class="sev warning">warning</span></td><td><code class="inline">endif</code> 等复合结束标记缺少对应块</td></tr>
+          <tr><td><code>AM008</code></td><td><span class="sev error">error</span></td><td>无法识别的字符</td></tr>
+          <tr><td><code>AM011</code></td><td><span class="sev warning">warning</span></td><td><code class="inline">end</code> 后的名称与 <code class="inline">begin</code> 不一致</td></tr>
+          <tr><td><code>AM101</code></td><td><span class="sev warning">warning</span></td><td><code class="inline">move</code>/<code class="inline">travel</code> 的目标在文件中没有声明</td></tr>
+          <tr><td><code>AM102</code></td><td><span class="sev warning">warning</span></td><td><code class="inline">create</code> 的 load 类型没有声明（文件内有 load 声明时才检查）</td></tr>
+          <tr><td><code>AM103</code></td><td><span class="sev warning">warning</span></td><td><code class="inline">call</code> 的过程没有定义</td></tr>
+          <tr><td><code>AM104</code></td><td><span class="sev warning">warning</span></td><td>同一作用域内重复声明</td></tr>
+          <tr><td><code>AM201</code></td><td><span class="sev hint">hint</span></td><td><code class="inline">stop</code>/<code class="inline">terminate</code>/<code class="inline">return</code> 之后的不可达代码</td></tr>
+          <tr><td><code>AM202</code></td><td><span class="sev hint">hint</span></td><td><code class="inline">wait for</code> 的时间是负数</td></tr>
+          <tr><td><code>AM203</code></td><td><span class="sev hint">hint</span></td><td>除数为常量 0</td></tr>
+          <tr><td><code>AM204</code></td><td><span class="sev hint">hint</span></td><td>空的逻辑块</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="icon">◎</span>分级可调</h3>
+        <p>三类规则各有默认级别（结构 error / 引用 warning / 质量 hint），设置里改分类级别即统一覆盖；也可用 <code class="inline">automod.diagnostics.rules</code> 逐条关闭。</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon green">◐</span>防误报设计</h3>
+        <p>引用检查以“文件内是否出现声明”为闸门；目标名支持 <code class="inline">P.station</code> 形式取根名匹配；内建函数与 <code class="inline">die</code> 等特殊名放行。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section id="s8">
+    <div class="sec-head"><div class="no">08</div><div><h2>工程质量</h2><p>用真实数据回归，而不是“写完就算”</p></div></div>
+
+    <div class="grid g3">
+      <div class="card"><h3><span class="icon">✓</span>41 项测试</h3><p>词法 8、语法 12、规则 12、语法生成 4、真实 tokenization 5；<code class="inline">node --test</code> 单进程运行，无外部依赖。</p></div>
+      <div class="card"><h3><span class="icon green">◉</span>真实工程回归</h3><p>cs / cv / kc / pm 四个实际 <code class="inline">.m</code> 工程作为验收集，当前全部 0 诊断。</p></div>
+      <div class="card"><h3><span class="icon cyan">◈</span>语法真实性</h3><p>测试用 <code class="inline">vscode-textmate</code> + Oniguruma 真正加载语法并断言 scope，确保高亮正则可编译、着色符合预期。</p></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="icon">▣</span>零运行时依赖</h3>
+        <p>扩展本体只用 <code class="inline">vscode</code> API，无第三方运行时库；VSIX 约 29 KB（20 个文件）。依赖仅在开发期（TypeScript、vsce、textmate 测试库）。</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">↻</span>可重复构建</h3>
+        <pre><span class="c"># 编译 + 生成语法</span>
+npm run build
+<span class="c"># 单测</span>
+npm test
+<span class="c"># 产出两个 VSIX</span>
+npm run package</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section id="s9">
+    <div class="sec-head"><div class="no">09</div><div><h2>双版本交付</h2><p>一套源码，两个 engines，按名称区分</p></div></div>
+    <p class="lead">
+      现场同时存在 VS Code 1.74.2 与 1.85+。VSIX 的 <code class="inline">engines.vscode</code> 决定能否安装，
+      因此构建脚本在 <code class="inline">dist/</code> 下按变体暂存，改写 <code class="inline">engines</code> 与显示名后分别调用 vsce。
+    </p>
+    <div class="table-wrap" style="margin-top:14px">
+      <table>
+        <thead><tr><th>安装包</th><th>engines</th><th>显示名</th><th>适用环境</th></tr></thead>
+        <tbody>
+          <tr><td><code>automod-language-0.1.4-vscode185.vsix</code></td><td><code>^1.85.0</code></td><td>AutoMod Language Support (VS Code 1.85+)</td><td>VS Code ≥ 1.85</td></tr>
+          <tr><td><code>automod-language-0.1.4-vscode174.vsix</code></td><td><code>^1.74.0</code></td><td>AutoMod Language Support (VS Code 1.74+)</td><td>VS Code 1.74.x ~ 1.84.x</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="icon cyan">⌁</span>兼容性做法</h3>
+        <ul>
+          <li><code class="inline">@types/vscode</code> 固定 1.74.0，编译期就挡住新 API</li>
+          <li>TypeScript target 降到 ES2021，适配 VS Code 1.74 的 Node 16</li>
+          <li>两个包扩展 ID 相同，同一机器只装匹配版本</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="icon">⌘</span>安装</h3>
+        <pre><span class="c"># 1.74.2 机器</span>
+code --install-extension .\automod-language-0.1.4-vscode174.vsix
+<span class="c"># 1.85+ 机器</span>
+code --install-extension .\automod-language-0.1.4-vscode185.vsix</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section id="s10">
+    <div class="sec-head"><div class="no">10</div><div><h2>迭代里程碑</h2><p>从“能跑”到“按手册校准”</p></div></div>
+    <div class="timeline">
+      <div class="titem done"><span class="ver">v0.1.0</span><span class="date">2026-10-27</span>
+        <p>首版：TextMate 高亮 + 诊断集合 + 规则框架 + VSIX，确立“spec 单一事实源”的结构。</p></div>
+      <div class="titem done"><span class="ver">v0.1.1</span><span class="date">2026-10-28</span>
+        <p>兼容 1.74.2：engines 降到 ^1.74.0，@types/vscode 固定 1.74，target 改 ES2021。</p></div>
+      <div class="titem done"><span class="ver">v0.1.2</span><span class="date">2026-10-28</span>
+        <p>确认逻辑写在 <code class="inline">.m</code>：语言关联改为 <code class="inline">.m</code>，双包按 vscode174/185 命名。</p></div>
+      <div class="titem done"><span class="ver">v0.1.3</span><span class="date">2026-10-28</span>
+        <p>真实文件校准：<code class="inline">if</code> 不需要 <code class="inline">end</code>、匿名 <code class="inline">begin</code>、初始化函数、<code class="inline">arriving procedure</code> 头部；删除会误报的 AM005/AM009。</p></div>
+      <div class="titem done"><span class="ver">v0.1.4</span><span class="date">2026-10-28</span>
+        <p>官方手册校准：注释改为 <code class="inline">//</code>、支持同行 <code class="inline">begin</code>、补全 49 个 Actions、C 数学库与分布函数。</p></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section id="s11">
+    <div class="sec-head"><div class="no">11</div><div><h2>关键决策与权衡</h2><p>为什么是现在这个形态</p></div></div>
+    <div class="grid g3">
+      <div class="card">
+        <h3><span class="icon">①</span>单一事实源 + 生成</h3>
+        <p>关键字/注释/系统类型只在 <code class="inline">spec.ts</code> 维护，构建期生成 tmLanguage，测试防漂移。代价是构建多一步，换来两套规则永不分叉。</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon amber">②</span>宽容解析</h3>
+        <p>未知语句当普通语句、未知字符只报一次、引用不确定就跳过。目标是“打开真实工程不红一片”，代价是部分错误靠后续规则补。</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon cyan">③</span>分析核心去 vscode 化</h3>
+        <p>lexer/parser/rules 不 import <code class="inline">vscode</code>，可直接在 Node 单测；未来上 LSP 时核心代码可原样复用。</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon green">④</span>零运行时依赖</h3>
+        <p>不引入解析库或 linter 框架，手写词法/语法栈。VSIX 小、启动快、无供应链风险。</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">⑤</span>双版本构建而非降级</h3>
+        <p>同一份 1.74 兼容代码打两个包：老环境可装，新环境用 1.85 包。避免分叉维护。</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">⑥</span>手册驱动</h3>
+        <p>34 MB CHM 本地解包为 563 页文本，只精读十数页并沉淀 2 KB 摘要，既拿到权威依据又不污染上下文与仓库。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section id="s12">
+    <div class="sec-head"><div class="no">12</div><div><h2>量化指标</h2><p>代码规模与模块分布</p></div></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="icon">▤</span>源码规模（行）</h3>
+        <div class="bars" style="margin-top:12px">
+          <div class="bar"><span class="name">language/parser.ts</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="val">352</span></div>
+          <div class="bar"><span class="name">language/spec.ts</span><div class="track"><div class="fill" style="width:66%"></div></div><span class="val">233</span></div>
+          <div class="bar"><span class="name">language/lexer.ts</span><div class="track"><div class="fill" style="width:64%"></div></div><span class="val">225</span></div>
+          <div class="bar"><span class="name">grammar/build.ts</span><div class="track"><div class="fill" style="width:48%"></div></div><span class="val">169</span></div>
+          <div class="bar"><span class="name">extension.ts</span><div class="track"><div class="fill" style="width:45%"></div></div><span class="val">159</span></div>
+          <div class="bar"><span class="name">language/symbols.ts</span><div class="track"><div class="fill" style="width:42%"></div></div><span class="val">147</span></div>
+          <div class="bar"><span class="name">rules/references.ts</span><div class="track"><div class="fill" style="width:36%"></div></div><span class="val">127</span></div>
+          <div class="bar"><span class="name">rules/quality.ts</span><div class="track"><div class="fill" style="width:34%"></div></div><span class="val">118</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="icon cyan">◎</span>关键数字</h3>
+        <ul>
+          <li>源码 <b>1,764</b> 行 / 13 个文件；测试 <b>408</b> 行 / 5 个文件</li>
+          <li>规则 <b>16</b> 条；单文件诊断上限 <b>500</b> 条</li>
+          <li>防抖 <b>200 ms</b>；大文件阈值 <b>2048 KB</b></li>
+          <li>243 KB 模型分析耗时约 <b>44 ms</b></li>
+          <li>官方帮助 <b>563</b> 个主题页 → 摘要文档约 <b>2 KB</b></li>
+          <li>安装包 <b>2 × 约 29 KB</b>（每个 20 个文件）</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section id="s13">
+    <div class="sec-head"><div class="no">13</div><div><h2>限制与路线</h2><p>诚实说明边界，明确下一步</p></div></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="icon amber">!</span>当前限制</h3>
+        <ul>
+          <li>引用检查仅限当前文件，无法解析 <code class="inline">.mdl</code> 中声明的 queue/resource</li>
+          <li>无补全、跳转、重命名，属于“编辑辅助”而非“IDE”</li>
+          <li>不做数据流/类型推断，规则以结构为主</li>
+          <li>手册中的语法图为图片，尚未结构化为参数级校验</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="icon green">↗</span>下一步</h3>
+        <ul>
+          <li><b>P0</b> 属性补全与 hover：Queue / Process / Resource / Order_list 等属性表来自手册</li>
+          <li><b>P1</b> 跨文件符号索引：<code class="inline">.m</code> 与 <code class="inline">.mdl</code> 联合解析，启用真正的引用检查</li>
+          <li><b>P2</b> 语法图驱动：按 Action 的参数形态做必填/可选校验</li>
+          <li><b>P3</b> 语义着色、查找引用、重命名，必要时迁移到 Language Server</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section id="s14">
+    <div class="sec-head"><div class="no">14</div><div><h2>附录</h2><p>安装、命令、设置与仓库</p></div></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:34%">设置项</th><th style="width:16%">默认值</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>automod.diagnostics.enable</code></td><td><code>true</code></td><td>静态检查总开关</td></tr>
+          <tr><td><code>automod.diagnostics.severity.structural</code></td><td><code>error</code></td><td>结构类规则级别</td></tr>
+          <tr><td><code>automod.diagnostics.severity.references</code></td><td><code>warning</code></td><td>引用类规则级别</td></tr>
+          <tr><td><code>automod.diagnostics.severity.quality</code></td><td><code>hint</code></td><td>质量类规则级别</td></tr>
+          <tr><td><code>automod.diagnostics.rules</code></td><td><code>{}</code></td><td>逐条开关，如 <code>{"AM201": false}</code></td></tr>
+          <tr><td><code>automod.maxFileSizeKB</code></td><td><code>2048</code></td><td>超过则跳过检查</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="icon">⌘</span>命令</h3>
+        <ul>
+          <li><b>AutoMod: 重新检查当前模型</b></li>
+          <li><b>AutoMod: 将当前文件关联为 AutoMod 模型</b></li>
+        </ul>
+        <p style="margin-top:8px">仓库：<a href="https://github.com/El1even/VSCodePlug_AutoMod" target="_blank" rel="noreferrer">github.com/El1even/VSCodePlug_AutoMod</a></p>
+      </div>
+      <div class="card">
+        <h3><span class="icon">◈</span>验证</h3>
+        <pre><span class="c"># 单测（41 项）</span>
+npm test
+<span class="c"># 语法与源码一致性</span>
+node --test --test-isolation=none "out/test/*.test.js"</pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  AutoMod Language Support v0.1.4 · 提交 10d1660 · 生成于 2026-11-18 ·
+  本报告由项目源码与官方帮助（AutoMod 12.6 Syntax Help）整理，供内部展示使用。
+</footer>
+
+<script>
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('#toc-nav a'));
+    var map = {};
+    links.forEach(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var el = document.getElementById(id);
+      if (el) map[id] = a;
+    });
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          links.forEach(function (a) { a.classList.remove('active'); });
+          var a = map[entry.target.id];
+          if (a) a.classList.add('active');
+        });
+      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+      Object.keys(map).forEach(function (id) {
+        observer.observe(document.getElementById(id));
+      });
+    }
+  })();
+</script>
+</body>
+</html>

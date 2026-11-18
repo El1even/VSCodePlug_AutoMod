@@ -1,6 +1,8 @@
-﻿# AutoMod Language Support
+# AutoMod Language Support
 
 AutoMod 逻辑控制程序（`.m`）的 VS Code 语法高亮与静态检查。
+
+> 项目汇报：[docs/automod-report.html](docs/automod-report.html)（浏览器打开，可直接打印或另存为 PDF）。
 
 ## 功能
 
