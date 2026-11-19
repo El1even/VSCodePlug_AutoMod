@@ -11,7 +11,7 @@
 export const LANGUAGE_ID = 'automod';
 export const LANGUAGE_NAME = 'AutoMod';
 export const SCOPE_NAME = 'source.automod';
-export const FILE_EXTENSIONS = ['.mdl', '.automod'] as const;
+export const FILE_EXTENSIONS = ['.m', '.mdl', '.automod'] as const;
 
 /** 行注释前缀。AutoMod 手册规定使用 `//`。 */
 export const LINE_COMMENT = '//';
@@ -58,6 +58,8 @@ export const CONTROL_KEYWORDS: readonly string[] = [
   'free',
   'get',
   'increment',
+  'inc',
+  'dec',
   'insert',
   'move',
   'into',
@@ -92,6 +94,10 @@ export const CONTROL_KEYWORDS: readonly string[] = [
   'for',
   'each',
   'in',
+  'among',
+  'whose',
+  'minimum',
+  'maximum',
   'by',
   'is',
   'this',
@@ -127,6 +133,13 @@ export const CONTROL_KEYWORDS: readonly string[] = [
 export const PHRASE_KEYWORDS: readonly string[] = [
   'all loads satisfying',
   'in case order not filled',
+  'path distance to',
+  'load list',
+  'for reading',
+  'for writing',
+  'with delimiter',
+  'align left',
+  'align right',
   'wait to be ordered',
   'load list first',
   'load list last',
@@ -152,6 +165,8 @@ export const QUALIFIER_KEYWORDS: readonly string[] = [
   'defined',
   'passing',
   'absolute',
+  'first',
+  'last',
 ];
 
 /** 字面量关键字。 */

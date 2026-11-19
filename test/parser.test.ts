@@ -49,6 +49,25 @@ test('model initialization function 不是模型外壳', () => {
   assert.equal(model.blocks[0].name, 'initialization');
 });
 
+test('model finished function 不是模型外壳', () => {
+  const model = parse(
+    'begin model finished function\nreturn true\nend\nbegin FStr_Output\nend\n',
+  );
+  assert.deepEqual(model.issues, []);
+  assert.equal(model.modelClosed, false);
+  assert.equal(model.blocks[0].name, 'finished');
+});
+
+test('if…then 单 action 控制体标记 guarded', () => {
+  const model = parse(
+    'begin P arriving\nif V_a = 1 and\nV_b = 2 then\nreturn 1\nset V_c to 2\nend\n',
+  );
+  const ret = model.statements.find((item) => item.keyword === 'return');
+  const set = model.statements.find((item) => item.keyword === 'set');
+  assert.equal(ret?.guarded, true);
+  assert.equal(set?.guarded, false);
+});
+
 test('end model 之后的内容报 AM006', () => {
   assert.ok(codes('begin model m\nend model\nleftover\n').includes('AM006'));
 });

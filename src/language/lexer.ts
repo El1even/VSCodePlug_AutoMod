@@ -41,7 +41,7 @@ export interface LexResult {
   errors: LexError[];
 }
 
-const TWO_CHAR_OPERATORS = ['<>', '<=', '>=', '==', '->', '::'];
+const TWO_CHAR_OPERATORS = ['<>', '<=', '>=', '==', '!=', '->', '::'];
 const ONE_CHAR_OPERATORS = '+-*/%=<>^&|~';
 const PUNCTUATION = '()[],;:?.{}';
 

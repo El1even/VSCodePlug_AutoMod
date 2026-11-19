@@ -3,5 +3,6 @@ out/
 dist/
 reference/
 .npm-cache/
+.tmp-ref/
 *.vsix
 .vscode-test/

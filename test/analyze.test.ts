@@ -64,6 +64,39 @@ test('CRLF 文件同样可检查', () => {
   assert.deepEqual(crlf, lf);
 });
 
+test('!= 不等于运算符不产生诊断', () => {
+  const source = [
+    'begin P arriving',
+    'if V_a != null then',
+    'set V_b to 1',
+    'end',
+  ].join('\n');
+  assert.deepEqual(codes(source), []);
+});
+
+test('单 action 条件体里的 return 不误报 AM201', () => {
+  const source = [
+    'begin P arriving',
+    'if V_a = 1 then',
+    'return 1',
+    'set V_b to 2',
+    'end',
+  ].join('\n');
+  assert.ok(!codes(source).includes('AM201'));
+});
+
+test('多行条件的单 action 体同样不误报 AM201', () => {
+  const source = [
+    'begin P arriving',
+    'if V_a = 1 and',
+    'V_b = 2 then',
+    'return 1',
+    'set V_c to 2',
+    'end',
+  ].join('\n');
+  assert.ok(!codes(source).includes('AM201'));
+});
+
 test('纯逻辑文件（无 begin model 外壳）没有诊断', () => {
   assert.deepEqual(analyze(fixture('logic-only.m')), []);
 });

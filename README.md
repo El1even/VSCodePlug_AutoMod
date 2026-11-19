@@ -6,7 +6,7 @@ AutoMod 逻辑控制程序（`.m`）的 VS Code 语法高亮与静态检查。
 
 ## 功能
 
-- **语法高亮**：`begin`/`end` 逻辑块、系统类型（process、path mover、conveyor、AS/RS…）、块名、声明、关键字、字符串、注释、数字、运算符、内建函数；多词固定搭配（`all loads satisfying`、`load list first`、`current value`…）与时间单位（`sec`/`min`/`hr`）单独着色；`/* … */` 支持跨行。
+- **语法高亮**：`begin`/`end` 逻辑块、系统类型（process、path mover、conveyor、AS/RS…）、块名、声明、关键字（含 `inc`/`dec`、`among`/`whose`/`minimum`/`maximum`）、字符串、注释、数字、运算符（含 `!=`）、内建函数；多词固定搭配（`all loads satisfying`、`load list`、`path distance to`、`current value`…）与时间单位（`sec`/`min`/`hr`）单独着色；`/* … */` 支持跨行。
 - **静态检查**：编辑/保存时自动运行，结果显示在 Problems 面板与编辑器波浪线上，状态栏显示问题数。
 - **符号高亮**：光标停在已声明的名字（变量、属性、过程、队列…）或符合 AutoMod 命名约定（`V_`/`A_`/`Q_`…）的名字上时，只高亮同名引用；停在 `begin`/`end` 上时高亮配对的另一端。普通关键字不参与全文高亮。
 - **补全**：只提供关键字、固定搭配、属性量词、时间单位、内建函数和本文件已声明的名字，不再把任意写过的单词当作候选；按 `Tab` 接受。注释与字符串里不弹补全。
@@ -19,15 +19,15 @@ AutoMod 逻辑控制程序（`.m`）的 VS Code 语法高亮与静态检查。
 
 | 安装包 | 适用版本 |
 |---|---|
-| `automod-language-0.2.0-vscode185.vsix` | VS Code **≥ 1.85** |
-| `automod-language-0.2.0-vscode174.vsix` | VS Code **1.74.x ~ 1.84.x**（含 1.74.2） |
+| `automod-language-0.2.1-vscode185.vsix` | VS Code **≥ 1.85** |
+| `automod-language-0.2.1-vscode174.vsix` | VS Code **1.74.x ~ 1.84.x**（含 1.74.2） |
 
 ```powershell
 # 1.74.2 的机器
-code --install-extension .\automod-language-0.2.0-vscode174.vsix
+code --install-extension .\automod-language-0.2.1-vscode174.vsix
 
 # 1.85 及以上的机器
-code --install-extension .\automod-language-0.2.0-vscode185.vsix
+code --install-extension .\automod-language-0.2.1-vscode185.vsix
 ```
 
 装完后执行 **Developer: Reload Window**。若已装过旧版本，加 `--force` 覆盖。
@@ -116,9 +116,10 @@ code --install-extension .\automod-language-0.2.0-vscode185.vsix
 
 - 关键字大小写不敏感；
 - 同时接受 `//` 行注释与 `/* */` 块注释（与官方手册一致）；
-- `if` / `while` **不以 `end` 结束**，分组用 `begin … end`；
+- `if` / `while` **不以 `end` 结束**，分组用 `begin … end`；`if … then` / `while … do` 后没有 `begin` 时只控制紧随的一条 action，因此其中的 `return` 不会把后续语句误判为不可达；
+- 关系运算符接受 `!=`、`<>`、`<=`、`>=`、`==`、`=`；
 - `begin` 允许匿名（只作为语句分组），不要求名称；
-- 逻辑块头部支持 `begin P_x arriving`、`begin P_x arriving procedure`、`begin model initialization function`；
+- 逻辑块头部支持 `begin P_x arriving`、`begin P_x arriving procedure`、`begin model <event> function`（initialization / finished / ready / snap 等，均不当作模型外壳）；
 - 引用检查只在文件内出现声明时才启用，避免逻辑文件跨文件误报；
 - 未识别的语句按普通语句处理，不报错。
 
@@ -136,8 +137,8 @@ npm run package    # 生成两个 VSIX（vscode185 / vscode174）
 `npm run package` 会先在 `dist/` 下按变体暂存（改 engines 与显示名），再分别调用 vsce，产物在仓库根目录：
 
 ```
-automod-language-0.2.0-vscode185.vsix   engines ^1.85.0
-automod-language-0.2.0-vscode174.vsix   engines ^1.74.0
+automod-language-0.2.1-vscode185.vsix   engines ^1.85.0
+automod-language-0.2.1-vscode174.vsix   engines ^1.74.0
 ```
 
 目录：

@@ -22,6 +22,13 @@ test('// 是行注释，<> 是运算符', () => {
   assert.equal(errors.length, 0);
 });
 
+test('!= 是合法的“不等于”运算符（官方样例大量使用）', () => {
+  const { tokens, errors } = tokenize('if VL_1(1) != null then');
+  assert.equal(errors.length, 0);
+  const operators = tokens.filter((token) => token.kind === 'operator').map((token) => token.text);
+  assert.deepEqual(operators, ['!=']);
+});
+
 test('字符串支持转义', () => {
   const source = String.raw`print "say \"hi\""`;
   const { tokens, errors } = tokenize(source);

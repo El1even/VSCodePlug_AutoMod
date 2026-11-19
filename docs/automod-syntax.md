@@ -29,7 +29,7 @@
 
 ## 运算符与条件
 
-- 关系运算符：`=`（或 `is`）、`<>`、`<=`、`>=`、`<`、`>`。
+- 关系运算符：`=`（或 `is`）、`<>`、`!=`、`<=`、`>=`、`<`、`>`。
 - 逻辑运算符：`and`、`or`；`and` 优先级高于 `or`，括号优先。
 - 算术：`+ - * / % ^`。
 
@@ -37,7 +37,8 @@
 
 `add`、`break`、`bring up`、`call`、`cancel`、`choose`、`claim`、`clone`、`close`、
 `configure`、`continue`、`create`、`decrement`、`delete`、`dispatch`、`display`、
-`do … until`、`for each`、`free`、`get`、`if … then`、`increment`、`insert`、`move`、
+`do … until`、`for each`、`free`、`get`、`if … then`、`increment`（简写 `inc`）、
+`decrement`（简写 `dec`）、`insert`、`move`、
 `open`、`order`、`plot`、`preempt`、`print`、`read`、`release`、`remove`、`reserve`、
 `return`、`rotate`、`scale`、`schedule`、`send`、`set`、`tabulate`、`take down`、
 `terminate`、`translate`、`travel`、`undisplay`、`use`、`wait`、`wait to be ordered`、`while … do`。
@@ -59,8 +60,10 @@
 帮助里的语句产生式有一批“短语级”成分，不能按单词拆开处理：
 
 - `order all loads satisfying … from … to …`（`satisfying` 单独出现也按子句关键字处理）
-- `set … load list first …` / `set … current value to …`
+- `set … load list first …` / `set … current value to …`；`path distance to` 也是固定搭配
 - `wait to be ordered`、`in case order not filled`、`backorder on`
+- 文件读写：`open … for reading` / `for writing`、`read … with delimiter …`
+- `print … as … align left|right`
 - 属性量词：`current` / `average` / `defined` / `passing` / `absolute`（可组合成 `average count` 等）
 - 时间表达式写作 `sec` / `min` / `hr`
 

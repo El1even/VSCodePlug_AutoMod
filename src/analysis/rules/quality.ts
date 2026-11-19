@@ -49,6 +49,11 @@ export function qualityDiagnostics(model: ParsedModel, settings: RuleSettings): 
       if (!isTerminator(statements[index].keyword)) {
         continue;
       }
+      // 该语句只是 if/while/for/else 的单 action 条件体：
+      // 条件不成立时后面的语句仍会执行，不能判为不可达。
+      if (statements[index].guarded) {
+        continue;
+      }
       const next = statements[index + 1];
       if (next) {
         emit(

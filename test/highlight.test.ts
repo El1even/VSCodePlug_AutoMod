@@ -162,6 +162,27 @@ test('satisfying 单独出现也着色', async () => {
   assert.equal(scopeOf(tokens, line, line.indexOf('satisfying')), 'keyword.control.automod');
 });
 
+test('inc/dec 缩写与路径距离短语着色', async () => {
+  const line = 'inc V_i by 1';
+  const tokens = await tokenize(line);
+  assert.equal(scopeOf(tokens, line, line.indexOf('inc')), 'keyword.control.automod');
+
+  const pathLine = 'set V_d to V_a path distance to V_b';
+  const pathTokens = await tokenize(pathLine);
+  assert.equal(
+    scopeOf(pathTokens, pathLine, pathLine.indexOf('path')),
+    'keyword.control.automod',
+  );
+});
+
+test('choose/order 的 among/whose/minimum 着色', async () => {
+  const line = 'choose a queue from among Q_1 whose current loads is minimum';
+  const tokens = await tokenize(line);
+  assert.equal(scopeOf(tokens, line, line.indexOf('among')), 'keyword.control.automod');
+  assert.equal(scopeOf(tokens, line, line.indexOf('whose')), 'keyword.control.automod');
+  assert.equal(scopeOf(tokens, line, line.indexOf('minimum')), 'keyword.control.automod');
+});
+
 test('时间单位 sec/min/hr 着色', async () => {
   for (const unit of ['sec', 'min', 'hr']) {
     const line = `wait for 10 ${unit}`;

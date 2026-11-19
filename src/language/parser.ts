@@ -45,6 +45,12 @@ export interface Statement {
   col: number;
   /** 所在的最近一层块（含 begin 分组块）。 */
   block?: BlockNode;
+  /**
+   * 是否是单 action 控制体的第一条语句。
+   * `if … then`、`while … do`、`for each … do`、`else` 后面没有 begin 时，
+   * 只控制紧随的一条语句；该语句可能只是条件分支的一部分。
+   */
+  guarded?: boolean;
 }
 
 export interface RawIssue {
@@ -74,6 +80,20 @@ const isWord = (token: Token | undefined): boolean =>
 
 /** 结束语句的关键字：其后的语句不可达。 */
 const TERMINATORS = new Set(['stop', 'terminate', 'return', 'exit']);
+
+/**
+ * 以 `then` / `do` 结尾的语句是单 action 控制体的头部，
+ * 它的下一条语句才是条件体（`if … then` / `while … do` / `for each … do`）。
+ * 多行条件会在最后一行以 then/do 收尾，因此同样能识别。
+ */
+function isControlHeader(statement: Statement): boolean {
+  const last = statement.tokens[statement.tokens.length - 1];
+  if (!last) {
+    return false;
+  }
+  const word = last.text.toLowerCase();
+  return word === 'then' || word === 'do';
+}
 
 export function parse(source: string): ParsedModel {
   const { tokens, errors } = tokenize(source);
@@ -131,6 +151,8 @@ export function parse(source: string): ParsedModel {
   const seenNames = new Set<string>();
   let modelClosed = false;
   let reportedAfterModel = false;
+  /** 下一条语句是否属于 `if … then` / `else` 等单 action 控制体。 */
+  let guardNext = false;
 
   const currentBlock = (): BlockNode | undefined => stack[stack.length - 1];
 
@@ -204,10 +226,11 @@ export function parse(source: string): ParsedModel {
     let name: string | undefined;
 
     const firstWord = words[0]?.toLowerCase();
-    if (firstWord === 'model' && words[1]?.toLowerCase() === 'initialization') {
-      // `begin model initialization function`：模型初始化函数，不是模型外壳
+    if (firstWord === 'model' && words.includes('function')) {
+      // `begin model initialization function` / `begin model finished function` 等
+      // 是模型事件函数，不是模型外壳；其 end 不能关闭模型
       kind = 'begin';
-      name = 'initialization';
+      name = words[1];
     } else if (firstWord === 'model') {
       kind = 'model';
       name = words[1];
@@ -311,17 +334,22 @@ export function parse(source: string): ParsedModel {
       const word = token.text.toLowerCase();
 
       if (word === 'begin') {
+        // 控制体改用 begin/end 分组后，不再有单 action 的 guarded 语句
+        guardNext = false;
         index = handleBegin(lineTokens, index);
         continue;
       }
 
       if (word === 'end' || CLOSING_KEYWORDS.has(word)) {
+        guardNext = false;
         index = handleEnd(lineTokens, index, word);
         continue;
       }
 
       if (word === 'else') {
-        // else / else if 都只是分支标记，不开启需要 end 的块
+        // else / else if 都只是分支标记，不开启需要 end 的块；
+        // 同一行或下一行的 action 是 else 分支的体
+        guardNext = true;
         index += 1;
         continue;
       }
@@ -336,14 +364,19 @@ export function parse(source: string): ParsedModel {
         index += 1;
         continue;
       }
-      statements.push({
+      const statement: Statement = {
         keyword: segment[0].text.toLowerCase(),
         tokens: segment,
         args: segment.slice(1),
         line: segment[0].line,
         col: segment[0].col,
         block: currentBlock(),
-      });
+        guarded: guardNext,
+      };
+      statements.push(statement);
+
+      // 本语句若是 if/while/for 的头部（以 then/do 结尾），下一条语句是它的体
+      guardNext = isControlHeader(statement);
     }
   }
 
